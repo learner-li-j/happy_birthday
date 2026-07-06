@@ -1,0 +1,341 @@
+:root {
+  /* 全局配色变量：可在 config.js 中同步修改 */
+  --color-bg-deep: #0a0518;
+  --color-bg-mid: #1a0f3c;
+  --color-bg-light: #2d1b69;
+  --color-nebula: rgba(255, 120, 200, 0.12);
+  --color-star: rgba(255, 255, 255, 0.9);
+
+  --color-cake-base: #f5c878;
+  --color-cake-base-shadow: #c68e3a;
+  --color-cake-side: #e0a64b;
+  --color-cream: #fff5e6;
+  --color-cream-shadow: #e6d5c0;
+
+  --color-flame-core: #ffffff;
+  --color-flame-inner: #ffe66d;
+  --color-flame-outer: #ff8c42;
+  --color-flame-glow: rgba(255, 140, 66, 0.55);
+
+  --color-bead: #ff6b9d;
+  --color-bead-glow: rgba(255, 107, 157, 0.6);
+  --color-age-number: #ffffff;
+  --color-age-glow: rgba(255, 230, 109, 0.8);
+
+  --color-ui-primary: #ffffff;
+  --color-ui-secondary: rgba(255, 255, 255, 0.72);
+  --color-ui-accent: #ff8c42;
+  --color-ui-bg: rgba(20, 12, 45, 0.78);
+
+  --color-card-bg: rgba(255, 255, 255, 0.1);
+  --color-card-border: rgba(255, 255, 255, 0.25);
+  --color-card-shadow: rgba(0, 0, 0, 0.45);
+
+  /* 层级变量 */
+  --z-bg: 0;
+  --z-cake: 10;
+  --z-fx: 20;
+  --z-ui: 30;
+  --z-landscape: 40;
+
+  /* 间距与尺寸 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* 重置与全屏禁止滚动 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg-deep);
+  color: var(--color-ui-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  touch-action: none;
+  -webkit-overflow-scrolling: none;
+}
+
+/* 画布层：全屏固定，占满安全区 */
+.layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  width: 100dvw;
+  height: 100dvh;
+  pointer-events: none;
+}
+
+.layer-bg {
+  z-index: var(--z-bg);
+}
+
+.layer-cake {
+  z-index: var(--z-cake);
+}
+
+.layer-fx {
+  z-index: var(--z-fx);
+}
+
+/* 离屏卡片画布：不显示在视口中 */
+.card-canvas {
+  position: absolute;
+  top: -9999px;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* UI 层容器 */
+.ui-layer {
+  position: fixed;
+  z-index: var(--z-ui);
+  pointer-events: auto;
+}
+
+/* Loading 动画 */
+.loading {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, var(--color-bg-mid) 0%, var(--color-bg-deep) 100%);
+  transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+}
+
+.loading.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--color-ui-accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-text {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--color-ui-secondary);
+  letter-spacing: 2px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 祝福卡片 */
+.card-container {
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: calc(32px + var(--safe-bottom));
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease-out, visibility 0.3s ease-out;
+}
+
+.card-container.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.card {
+  width: 80%;
+  max-width: 340px;
+  padding: 24px 20px;
+  border-radius: 20px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  box-shadow: 0 16px 40px var(--color-card-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+  pointer-events: auto;
+  transform: translateY(120%) scale(0.92);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-container.visible .card {
+  transform: translateY(0) scale(1);
+}
+
+.card-cake-thumb {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--color-cream) 0%, var(--color-cake-base) 60%, var(--color-cake-base-shadow) 100%);
+  box-shadow: 0 0 18px rgba(245, 200, 120, 0.45);
+}
+
+.card-nickname {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-ui-primary);
+  margin-bottom: 10px;
+}
+
+.card-blessing {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-ui-secondary);
+  margin-bottom: 14px;
+}
+
+.card-date {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 8px;
+}
+
+.card-hint {
+  font-size: 11px;
+  color: var(--color-ui-accent);
+  opacity: 0.8;
+}
+
+/* 音量按钮 */
+.volume-btn {
+  right: calc(16px + var(--safe-right));
+  bottom: calc(16px + var(--safe-bottom));
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-ui-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease-out, opacity 0.2s ease-out;
+}
+
+.volume-btn:active {
+  transform: scale(0.92);
+  opacity: 0.8;
+}
+
+.volume-icon {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: opacity 0.2s ease-out;
+}
+
+/* 使用纯 CSS 绘制音量图标，避免外部资源 */
+.volume-on {
+  opacity: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/%3E%3C/svg%3E");
+}
+
+.volume-off {
+  opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z'/%3E%3C/svg%3E");
+}
+
+.volume-btn.muted .volume-on {
+  opacity: 0;
+}
+
+.volume-btn.muted .volume-off {
+  opacity: 1;
+}
+
+/* 横屏提示：默认隐藏 */
+.landscape-tip {
+  inset: 0;
+  z-index: var(--z-landscape);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 5, 24, 0.88);
+  text-align: center;
+  pointer-events: none;
+}
+
+.landscape-tip .landscape-icon {
+  font-size: 48px;
+  color: var(--color-ui-accent);
+  margin-bottom: 12px;
+  animation: rotateHint 2s ease-in-out infinite;
+}
+
+.landscape-tip p {
+  font-size: 16px;
+  color: var(--color-ui-secondary);
+  letter-spacing: 2px;
+}
+
+@keyframes rotateHint {
+  0%, 100% {
+    transform: rotate(-90deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+}
+
+/* 横屏状态显示提示 */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .landscape-tip {
+    display: flex;
+  }
+}
+
+.landscape-tip.visible {
+  display: flex;
+}
+
+/* 响应式字体微调 */
+@media screen and (max-width: 320px) {
+  .card {
+    width: 86%;
+    padding: 20px 16px;
+  }
+
+  .card-nickname {
+    font-size: 18px;
+  }
+
+  .card-blessing {
+    font-size: 13px;
+  }
+}
+
+@media screen and (min-width: 430px) {
+  .card {
+    max-width: 380px;
+  }
+}
